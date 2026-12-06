@@ -1,0 +1,6 @@
+{
+  "name": "Nexora Magic",
+  "description": "Digital mentalism and live magic performance system with real-time transmitters, gesture coding, pairing, thump monitor, and custom effects.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

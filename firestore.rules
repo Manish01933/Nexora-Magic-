@@ -1,0 +1,414 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- GLOBAL HARDENED PRIMITIVES ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidStageToken(token) {
+      return token is string && (
+        (token.size() >= 4 && token.size() <= 8 && token.matches('^[a-z0-9]+$')) ||
+        (token.size() >= 24 && token.size() <= 64 && token.matches('^st_[a-zA-Z0-9]+$'))
+      );
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidReceiverMode(mode) {
+      return mode in ['WEB', 'IMAGES', 'MAPS', 'YOUTUBE', 'VIDEO', 'VIDEOS', 'ALBUM'];
+    }
+
+    function isValidTransmitterType(t) {
+      return t in ['BASIC', 'SWIPE', 'LIST', 'CARDS', 'TEMPLATE'];
+    }
+
+    function isValidEventTransmitterType(t) {
+      return t in ['BASIC', 'SWIPE', 'LIST', 'CARDS', 'TEMPLATE', 'ALBUM'];
+    }
+
+    function isValidStringList(listVal, maxLen) {
+      return listVal is list && listVal.size() <= maxLen && (listVal.size() == 0 || listVal[0] is string);
+    }
+
+    // --- VALIDATION BLUEPRINTS ---
+    function isValidUserProfile(data, userId) {
+      return data.userId == userId &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+        (!('email' in data) || data.email == null || (data.email is string && data.email.size() <= 160)) &&
+        data.performerCode is string && data.performerCode.size() >= 4 && data.performerCode.size() <= 24 &&
+        data.planTier in ['FREE', 'PRO', 'PREMIUM'] &&
+        isValidReceiverMode(data.defaultReceiverMode) &&
+        data.defaultDelayMs is int && data.defaultDelayMs >= 200 && data.defaultDelayMs <= 15000 &&
+        data.vibrationEnabled is bool &&
+        data.soundEnabled is bool &&
+        data.ttsEnabled is bool &&
+        data.spellOutEnabled is bool &&
+        data.localNotificationsEnabled is bool &&
+        data.darkThemeEnabled is bool &&
+        data.languageCode in ['en', 'es', 'fr', 'de', 'hi'] &&
+        data.retentionHours is int && data.retentionHours >= 1 && data.retentionHours <= 720 &&
+        (!('customReceiverBaseUrl' in data) || data.customReceiverBaseUrl == null || (data.customReceiverBaseUrl is string && data.customReceiverBaseUrl.size() <= 200)) &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidMagicEffect(data, userId) {
+      return data.userId == userId &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+        data.description is string && data.description.size() <= 500 &&
+        isValidTransmitterType(data.transmitterType) &&
+        isValidReceiverMode(data.receiverMode) &&
+        data.initialContent is string && data.initialContent.size() <= 1000 &&
+        data.templateUrl is string && data.templateUrl.size() <= 1000 &&
+        data.customImageUrl is string && data.customImageUrl.size() <= 1000 &&
+        data.matchingDelayMs is int && data.matchingDelayMs >= 200 && data.matchingDelayMs <= 15000 &&
+        data.stickyMode is bool &&
+        data.builtIn is bool &&
+        data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 10000 &&
+        isValidStringList(data.listItems, 100) &&
+        isValidStringList(data.gestureEntries, 100) &&
+        data.setupInstructions is string && data.setupInstructions.size() <= 1500 &&
+        data.performanceInstructions is string && data.performanceInstructions.size() <= 1500 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidPairingSession(data, userId) {
+      return data.userId == userId &&
+        data.sessionCode is string && data.sessionCode.size() >= 3 && data.sessionCode.size() <= 32 &&
+        (!('stageToken' in data) || data.stageToken == null || data.stageToken == '' || isValidStageToken(data.stageToken)) &&
+        data.pairingMode in ['DIRECT', 'KEYWORD'] &&
+        data.status in ['ACTIVE', 'CONNECTED', 'DISCONNECTED', 'EXPIRED'] &&
+        isValidReceiverMode(data.receiverMode) &&
+        isValidStringList(data.keywords, 10) &&
+        data.matchedKeyword is string && data.matchedKeyword.size() <= 60 &&
+        data.volunteerConsentGranted is bool &&
+        data.stickyMode is bool &&
+        data.oneAheadEnabled is bool &&
+        data.oneAheadCombined is bool &&
+        data.oneAheadSeparator is string && data.oneAheadSeparator.size() <= 20 &&
+        isValidStringList(data.oneAheadBuffer, 20) &&
+        data.initialContent is string && data.initialContent.size() <= 1000 &&
+        data.currentValue is string && data.currentValue.size() <= 1000 &&
+        data.currentImageUrl is string && data.currentImageUrl.size() <= 1000 &&
+        data.selectedAlbumId is string && data.selectedAlbumId.size() <= 128 &&
+        data.selectedAlbumIndex is int && data.selectedAlbumIndex >= 0 && data.selectedAlbumIndex <= 500 &&
+        data.expiresAtEpochMs is int && data.expiresAtEpochMs >= 0 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidTransmissionEvent(data, userId) {
+      return data.userId == userId &&
+        data.sessionId is string && data.sessionId.size() <= 128 &&
+        data.effectName is string && data.effectName.size() <= 100 &&
+        isValidEventTransmitterType(data.transmitterType) &&
+        isValidReceiverMode(data.receiverMode) &&
+        data.rawValue is string && data.rawValue.size() >= 1 && data.rawValue.size() <= 1000 &&
+        data.renderedOutput is string && data.renderedOutput.size() <= 2000 &&
+        data.gestureSequence is string && data.gestureSequence.size() <= 64 &&
+        data.deliveryStatus in ['SENT', 'DELIVERED', 'ACKNOWLEDGED', 'REPLAYED'] &&
+        data.senderLabel is string && data.senderLabel.size() <= 80 &&
+        data.receiverLabel is string && data.receiverLabel.size() <= 80 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidWebAlbum(data, userId) {
+      return data.userId == userId &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+        data.themeStyle in ['OBSIDIAN_GOLD', 'ROYAL_VELVET', 'MINIMAL_GALLERY', 'CINEMA_DARK'] &&
+        isValidStringList(data.imageEntries, 100) &&
+        data.activeIndex is int && data.activeIndex >= 0 && data.activeIndex <= 500 &&
+        data.stickyMode is bool &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidLiveStage(data) {
+      return data.ownerId is string && isValidId(data.ownerId) &&
+        data.sessionCode is string && data.sessionCode.size() >= 3 && data.sessionCode.size() <= 32 &&
+        data.pairingMode in ['DIRECT', 'KEYWORD'] &&
+        data.status in ['ACTIVE', 'CONNECTED', 'DISCONNECTED', 'EXPIRED'] &&
+        isValidReceiverMode(data.receiverMode) &&
+        isValidStringList(data.keywords, 10) &&
+        data.matchedKeyword is string && data.matchedKeyword.size() <= 60 &&
+        data.stickyMode is bool &&
+        data.initialContent is string && data.initialContent.size() <= 1000 &&
+        data.eventId is string && data.eventId.size() <= 128 &&
+        data.effectName is string && data.effectName.size() <= 100 &&
+        data.rawValue is string && data.rawValue.size() <= 1000 &&
+        data.renderedOutput is string && data.renderedOutput.size() <= 2000 &&
+        data.currentImageUrl is string && data.currentImageUrl.size() <= 1000 &&
+        data.albumTitle is string && data.albumTitle.size() <= 80 &&
+        data.albumIndex is int && data.albumIndex >= 0 && data.albumIndex <= 500 &&
+        isValidStringList(data.albumEntries, 100) &&
+        data.oneAheadEnabled is bool &&
+        data.expiresAtEpochMs is int && data.expiresAtEpochMs >= 0 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    // --- USER PROFILE (OWNER-ONLY PII ISOLATION) ---
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+        isValidId(userId) &&
+        incoming().keys().hasAll([
+          'userId', 'displayName', 'performerCode', 'planTier', 'defaultReceiverMode',
+          'defaultDelayMs', 'vibrationEnabled', 'soundEnabled', 'ttsEnabled',
+          'spellOutEnabled', 'localNotificationsEnabled', 'darkThemeEnabled',
+          'languageCode', 'retentionHours', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'displayName', 'email', 'performerCode', 'planTier', 'defaultReceiverMode',
+          'defaultDelayMs', 'vibrationEnabled', 'soundEnabled', 'ttsEnabled',
+          'spellOutEnabled', 'localNotificationsEnabled', 'darkThemeEnabled',
+          'languageCode', 'retentionHours', 'customReceiverBaseUrl', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidUserProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'email', 'performerCode', 'planTier', 'defaultReceiverMode',
+          'defaultDelayMs', 'vibrationEnabled', 'soundEnabled', 'ttsEnabled',
+          'spellOutEnabled', 'localNotificationsEnabled', 'darkThemeEnabled',
+          'languageCode', 'retentionHours', 'customReceiverBaseUrl', 'updatedAt'
+        ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      // --- MAGIC EFFECTS SUBCOLLECTION ---
+      match /effects/{effectId} {
+        allow get: if isOwner(userId) && isValidId(effectId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(effectId) &&
+          incoming().keys().hasAll([
+            'userId', 'name', 'description', 'transmitterType', 'receiverMode',
+            'initialContent', 'templateUrl', 'customImageUrl', 'matchingDelayMs',
+            'stickyMode', 'builtIn', 'sortOrder', 'listItems', 'gestureEntries',
+            'setupInstructions', 'performanceInstructions', 'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'name', 'description', 'transmitterType', 'receiverMode',
+            'initialContent', 'templateUrl', 'customImageUrl', 'matchingDelayMs',
+            'stickyMode', 'builtIn', 'sortOrder', 'listItems', 'gestureEntries',
+            'setupInstructions', 'performanceInstructions', 'createdAt', 'updatedAt'
+          ]) &&
+          isValidMagicEffect(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+          isValidId(effectId) &&
+          isValidMagicEffect(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          (
+            // Action: Edit full effect settings
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'description', 'transmitterType', 'receiverMode',
+              'initialContent', 'templateUrl', 'customImageUrl', 'matchingDelayMs',
+              'stickyMode', 'builtIn', 'sortOrder', 'listItems', 'gestureEntries',
+              'setupInstructions', 'performanceInstructions', 'updatedAt'
+            ]) ||
+            // Action: Reorder preset
+            incoming().diff(existing()).affectedKeys().hasOnly(['sortOrder', 'updatedAt'])
+          );
+
+        allow delete: if isOwner(userId) && isValidId(effectId);
+      }
+
+      // --- PAIRING SESSIONS SUBCOLLECTION ---
+      match /sessions/{sessionId} {
+        allow get: if isOwner(userId) && isValidId(sessionId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(sessionId) &&
+          incoming().keys().hasAll([
+            'userId', 'sessionCode', 'pairingMode', 'status', 'receiverMode',
+            'keywords', 'matchedKeyword', 'volunteerConsentGranted', 'stickyMode',
+            'oneAheadEnabled', 'oneAheadCombined', 'oneAheadSeparator', 'oneAheadBuffer',
+            'initialContent', 'currentValue', 'currentImageUrl', 'selectedAlbumId',
+            'selectedAlbumIndex', 'expiresAtEpochMs', 'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'sessionCode', 'stageToken', 'pairingMode', 'status', 'receiverMode',
+            'keywords', 'matchedKeyword', 'volunteerConsentGranted', 'stickyMode',
+            'oneAheadEnabled', 'oneAheadCombined', 'oneAheadSeparator', 'oneAheadBuffer',
+            'initialContent', 'currentValue', 'currentImageUrl', 'selectedAlbumId',
+            'selectedAlbumIndex', 'expiresAtEpochMs', 'createdAt', 'updatedAt'
+          ]) &&
+          isValidPairingSession(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+          isValidId(sessionId) &&
+          isValidPairingSession(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          existing().status != 'EXPIRED' &&
+          (
+            // Action: Update live transmission & receiver state
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'stageToken', 'receiverMode', 'keywords', 'matchedKeyword',
+              'volunteerConsentGranted', 'stickyMode', 'oneAheadEnabled',
+              'oneAheadCombined', 'oneAheadSeparator', 'oneAheadBuffer',
+              'initialContent', 'currentValue', 'currentImageUrl',
+              'selectedAlbumId', 'selectedAlbumIndex', 'expiresAtEpochMs', 'updatedAt'
+            ])
+          );
+
+        allow delete: if isOwner(userId) && isValidId(sessionId);
+      }
+
+      // --- TRANSMISSIONS & THUMP MONITOR SUBCOLLECTION ---
+      match /transmissions/{eventId} {
+        allow get: if isOwner(userId) && isValidId(eventId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(eventId) &&
+          incoming().keys().hasAll([
+            'userId', 'sessionId', 'effectName', 'transmitterType', 'receiverMode',
+            'rawValue', 'renderedOutput', 'gestureSequence', 'deliveryStatus',
+            'senderLabel', 'receiverLabel', 'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'sessionId', 'effectName', 'transmitterType', 'receiverMode',
+            'rawValue', 'renderedOutput', 'gestureSequence', 'deliveryStatus',
+            'senderLabel', 'receiverLabel', 'createdAt', 'updatedAt'
+          ]) &&
+          isValidTransmissionEvent(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+          isValidId(eventId) &&
+          isValidTransmissionEvent(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().rawValue == existing().rawValue &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'deliveryStatus', 'renderedOutput', 'updatedAt'
+          ]);
+
+        allow delete: if isOwner(userId) && isValidId(eventId);
+      }
+
+      // --- WEB ALBUMS SUBCOLLECTION ---
+      match /albums/{albumId} {
+        allow get: if isOwner(userId) && isValidId(albumId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(albumId) &&
+          incoming().keys().hasAll([
+            'userId', 'title', 'themeStyle', 'imageEntries',
+            'activeIndex', 'stickyMode', 'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'title', 'themeStyle', 'imageEntries',
+            'activeIndex', 'stickyMode', 'createdAt', 'updatedAt'
+          ]) &&
+          isValidWebAlbum(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+          isValidId(albumId) &&
+          isValidWebAlbum(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          (
+            // Action: Update album metadata or images
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'themeStyle', 'imageEntries', 'activeIndex', 'stickyMode', 'updatedAt'
+            ]) ||
+            // Action: Sync live image index
+            incoming().diff(existing()).affectedKeys().hasOnly(['activeIndex', 'updatedAt'])
+          );
+
+        allow delete: if isOwner(userId) && isValidId(albumId);
+      }
+    }
+
+    // --- ZERO-PII EPHEMERAL CLOUD STAGE RELAY (4G/5G ZERO-HOTSPOT) ---
+    // Capability-URL pattern: non-enumerable (list=false), zero PII, read-only for holders
+    // of the exact 24+ char random stageToken while non-expired; writes strictly owner-only.
+    match /liveStages/{stageToken} {
+      allow list: if false;
+      allow get: if isValidStageToken(stageToken) && (
+        (resource == null && isSignedIn()) ||
+        (resource != null && (
+          existing().status != 'EXPIRED' ||
+          (isSignedIn() && existing().ownerId == request.auth.uid)
+        ))
+      );
+
+      allow create: if isSignedIn() &&
+        isValidStageToken(stageToken) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().keys().hasAll([
+          'ownerId', 'sessionCode', 'pairingMode', 'status', 'receiverMode',
+          'keywords', 'matchedKeyword', 'stickyMode', 'initialContent',
+          'eventId', 'effectName', 'rawValue', 'renderedOutput',
+          'currentImageUrl', 'albumTitle', 'albumIndex', 'albumEntries',
+          'oneAheadEnabled', 'expiresAtEpochMs', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'ownerId', 'sessionCode', 'pairingMode', 'status', 'receiverMode',
+          'keywords', 'matchedKeyword', 'stickyMode', 'initialContent',
+          'eventId', 'effectName', 'rawValue', 'renderedOutput',
+          'currentImageUrl', 'albumTitle', 'albumIndex', 'albumEntries',
+          'oneAheadEnabled', 'expiresAtEpochMs', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidLiveStage(incoming());
+
+      allow update: if isSignedIn() &&
+        isValidStageToken(stageToken) &&
+        isValidLiveStage(incoming()) &&
+        existing().ownerId == request.auth.uid &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        existing().status != 'EXPIRED' &&
+        (
+          // Action: Sync live stage reveal output & status
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'sessionCode', 'pairingMode', 'status', 'receiverMode',
+            'keywords', 'matchedKeyword', 'stickyMode', 'initialContent',
+            'eventId', 'effectName', 'rawValue', 'renderedOutput',
+            'currentImageUrl', 'albumTitle', 'albumIndex', 'albumEntries',
+            'oneAheadEnabled', 'expiresAtEpochMs', 'updatedAt'
+          ])
+        );
+
+      allow delete: if isSignedIn() &&
+        isValidStageToken(stageToken) &&
+        existing().ownerId == request.auth.uid;
+    }
+  }
+}

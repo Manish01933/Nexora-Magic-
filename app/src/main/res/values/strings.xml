@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name">Nexora Magic</string>
+    <string name="app_tagline">Digital Mentalism &amp; Stage Performance System</string>
+    <string name="auth_sign_in_google">Sign in with Google</string>
+    <string name="auth_continue_guest">Continue as Guest (No Sign-In)</string>
+    <string name="auth_guest_notice">Guest Mode runs locally on this device. Sign in with Google anytime to enable cloud sync.</string>
+    <string name="auth_entertainment_notice">Designed strictly for live theatrical entertainment. All interactive sessions require explicit participant consent.</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_monitor">Monitor</string>
+    <string name="nav_presets">Presets</string>
+    <string name="nav_effects">Effects</string>
+    <string name="nav_settings">Settings</string>
+    <string name="cd_app_emblem">Nexora Magic emblem</string>
+    <string name="cd_hero_banner">Nexora stage atmosphere artwork</string>
+    <string name="cd_copy_url">Copy URL to clipboard</string>
+    <string name="cd_open_preview">Open live receiver preview</string>
+    <string name="cd_back">Navigate back</string>
+</resources>

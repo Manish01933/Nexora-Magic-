@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Nexora Live Stage Receiver</title>
+  <style>
+    :root {
+      --bg: #070A12;
+      --card: rgba(17, 23, 40, 0.94);
+      --gold: #F3D683;
+      --gold-border: rgba(243, 214, 131, 0.35);
+      --blue: #2962FF;
+      --green: #2DD4BF;
+      --red: #FF6B6B;
+      --muted: #9CA8C2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #142040, var(--bg) 60%);
+      color: #F5F7FC;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .wrap { width: 100%; max-width: 480px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--gold-border);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(45, 212, 191, 0.15);
+      color: var(--green);
+    }
+    .pill.warn { background: rgba(255, 107, 107, 0.16); color: var(--red); }
+    .label {
+      font-size: 11px;
+      letter-spacing: 1.3px;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-weight: 700;
+    }
+    h1 { margin: 10px 0 8px; font-size: 26px; line-height: 1.2; }
+    .sub { margin: 0 0 16px; font-size: 14px; color: var(--muted); line-height: 1.5; }
+    .privacy-box {
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(45, 212, 191, 0.08);
+      border: 1px solid rgba(45, 212, 191, 0.25);
+      font-size: 12px;
+      color: #CFFAFE;
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+    input[type="text"] {
+      width: 100%;
+      padding: 14px;
+      border-radius: 14px;
+      border: 1px solid #2A3759;
+      background: #090E1C;
+      color: #fff;
+      font-size: 16px;
+      margin-bottom: 12px;
+    }
+    .btn {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 15px;
+      background: var(--blue);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      text-align: center;
+    }
+    .btn.sec {
+      background: transparent;
+      border: 1px solid rgba(243, 214, 131, 0.45);
+      color: var(--gold);
+      margin-top: 10px;
+    }
+    .stage-val {
+      margin: 18px 0 12px;
+      padding: 22px 16px;
+      border-radius: 18px;
+      background: #090D1A;
+      border: 1px solid rgba(41, 98, 255, 0.35);
+      text-align: center;
+    }
+    .stage-val .big {
+      font-size: 32px;
+      font-weight: 800;
+      color: #FFFFFF;
+      word-break: break-word;
+    }
+    .stage-val .meta { margin-top: 8px; font-size: 12px; color: var(--gold); }
+    .img-box {
+      margin: 14px 0;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid rgba(243, 214, 131, 0.3);
+      background: #05070E;
+      display: none;
+    }
+    .img-box img { width: 100%; max-height: 360px; object-fit: cover; display: block; }
+    .img-cap {
+      padding: 10px 14px;
+      font-size: 13px;
+      color: var(--gold);
+      display: flex;
+      justify-content: space-between;
+    }
+    .err { color: var(--red); font-size: 13px; margin: 8px 0 10px; min-height: 18px; }
+    .toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Missing / Manual Code Screen -->
+    <div id="tokenCard" class="card hidden">
+      <div class="label">NEXORA LIVE STAGE</div>
+      <h1>Enter 4-Char Code</h1>
+      <p class="sub">Enter the short stage code (for example <strong>56n7</strong>) to open the live stage.</p>
+      <input id="manualTokenInput" type="text" placeholder="e.g. 56n7" autocomplete="off" />
+      <div id="tokenErr" class="err"></div>
+      <button id="openTokenBtn" class="btn">Continue</button>
+    </div>
+
+    <!-- Step 1: Explicit Volunteer Consent Screen (Zero-Tracking, Zero-Hotspot) -->
+    <div id="consentCard" class="card hidden">
+      <div class="label">NEXORA LIVE STAGE RECEIVER</div>
+      <h1 id="consentHeading">Join Live Stage</h1>
+      <p class="sub">You are opening a read-only live magic stage display on your own mobile internet.</p>
+      <div class="privacy-box">
+        <strong>Privacy Guarantee:</strong> No Wi-Fi/Hotspot connection needed. No app install. No permissions, no cookies, no tracking, and zero data is ever sent from your phone. Close this tab anytime to disconnect.
+      </div>
+      <input id="kwInput" class="hidden" type="text" placeholder="Enter Performer Keyword..." autocomplete="off" />
+      <div id="consentErr" class="err"></div>
+      <button id="consentBtn" class="btn">Consent &amp; View Live Stage</button>
+    </div>
+
+    <!-- Step 2: Live Synchronized Receiver Stage -->
+    <div id="stageCard" class="card hidden">
+      <div class="row">
+        <span class="label" id="modeBadge">LIVE RECEIVER</span>
+        <span class="pill" id="statusPill">Connected • 4G/5G</span>
+      </div>
+
+      <div class="stage-val">
+        <div class="big" id="revealText">Stage Receiver Ready</div>
+        <div class="meta" id="revealMeta">Waiting for live reveal...</div>
+      </div>
+
+      <div class="img-box" id="imgBox">
+        <img id="revealImg" alt="Live stage reveal" referrerpolicy="no-referrer" />
+        <div class="img-cap">
+          <span id="imgCaption"></span>
+          <span id="imgCounter"></span>
+        </div>
+      </div>
+
+      <a id="openLinkBtn" class="btn hidden" target="_blank" rel="noopener noreferrer">Open Reveal Link</a>
+
+      <div class="toggle">
+        <span>Auto-open links on reveal</span>
+        <input id="autoOpen" type="checkbox" style="width:auto;margin:0;transform:scale(1.2)" />
+      </div>
+      <button id="disconnectBtn" class="btn sec">Disconnect</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
+    import { getFirestore, doc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
+
+    // Public Firebase client configuration for Nexora's provisioned Firestore project.
+    // Security is enforced strictly server-side by firestore.rules (read-only zero-PII stage doc).
+    const firebaseConfig = {
+      apiKey: "AIzaSyCdzXmDI8VixBhOimRwHC9N8qdSuybd08M",
+      authDomain: "gen-lang-client-0888289051.firebaseapp.com",
+      projectId: "gen-lang-client-0888289051"
+    };
+    const DATABASE_ID = "ai-studio-android-nexorama-617c8d1e-8fd8-48f9-8d35-335cbc00db4f";
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app, DATABASE_ID);
+
+    const SHORT_CODE_RE = /^[a-z0-9]{4,8}$/;
+    const LEGACY_TOKEN_RE = /^st_[a-zA-Z0-9]{21,61}$/;
+    const params = new URLSearchParams(window.location.search);
+
+    function normalizeCode(raw) {
+      const s = String(raw || "").trim();
+      if (LEGACY_TOKEN_RE.test(s)) return s;
+      const lower = s.toLowerCase();
+      return SHORT_CODE_RE.test(lower) ? lower : "";
+    }
+
+    function extractCodeFromUrl() {
+      const fromQuery = normalizeCode(params.get("t") || "");
+      if (fromQuery) return fromQuery;
+      const segments = window.location.pathname.split("/").filter(Boolean);
+      for (let i = segments.length - 1; i >= 0; i--) {
+        const candidate = normalizeCode(decodeURIComponent(segments[i]));
+        if (candidate) return candidate;
+      }
+      return "";
+    }
+
+    let stageToken = extractCodeFromUrl();
+    let unsubscribe = null;
+    let initialEventIdAtConnect = null;
+    let lastOpenedEventId = "";
+    let cachedStageDoc = null;
+
+    const tokenCard = document.getElementById("tokenCard");
+    const consentCard = document.getElementById("consentCard");
+    const stageCard = document.getElementById("stageCard");
+    const kwInput = document.getElementById("kwInput");
+    const consentErr = document.getElementById("consentErr");
+    const tokenErr = document.getElementById("tokenErr");
+
+    function showCard(which) {
+      tokenCard.classList.add("hidden");
+      consentCard.classList.add("hidden");
+      stageCard.classList.add("hidden");
+      which.classList.remove("hidden");
+    }
+
+    function setPill(text, isWarn) {
+      const p = document.getElementById("statusPill");
+      p.textContent = text;
+      p.className = isWarn ? "pill warn" : "pill";
+    }
+
+    function parseAlbumEntries(entries) {
+      if (!Array.isArray(entries)) return [];
+      return entries.map((raw) => {
+        const s = String(raw || "");
+        const idx = s.indexOf("|");
+        if (idx <= 0) return { caption: "Image", imageUrl: s.trim() };
+        return { caption: s.slice(0, idx).trim(), imageUrl: s.slice(idx + 1).trim() };
+      }).filter((item) => item.imageUrl.startsWith("https://") || item.imageUrl.startsWith("http://"));
+    }
+
+    async function inspectStageToken(rawToken) {
+      const token = normalizeCode(rawToken);
+      if (!token) {
+        showCard(tokenCard);
+        tokenErr.textContent = "Invalid or missing stage code. Ask the performer for the 4-char code.";
+        return;
+      }
+      stageToken = token;
+      showCard(consentCard);
+      consentErr.textContent = "Checking stage session...";
+      document.getElementById("consentBtn").disabled = true;
+
+      try {
+        const snap = await getDoc(doc(db, "liveStages", stageToken));
+        if (!snap.exists()) {
+          consentErr.textContent = "Session not found or expired. Please request a fresh link.";
+          return;
+        }
+        const data = snap.data();
+        if (data.status === "EXPIRED" || (data.expiresAtEpochMs > 0 && Date.now() >= data.expiresAtEpochMs)) {
+          consentErr.textContent = "This stage session has expired. Please request a fresh link.";
+          return;
+        }
+        cachedStageDoc = data;
+        document.getElementById("consentHeading").textContent = "Join Session " + (data.sessionCode || "");
+        if (String(data.pairingMode || "").toUpperCase() === "KEYWORD") {
+          kwInput.classList.remove("hidden");
+        } else {
+          kwInput.classList.add("hidden");
+        }
+        consentErr.textContent = "";
+        document.getElementById("consentBtn").disabled = false;
+      } catch (e) {
+        consentErr.textContent = "Session unavailable or expired. Ask the performer to start a live session.";
+      }
+    }
+
+    function renderStage(st) {
+      if (initialEventIdAtConnect === null) {
+        initialEventIdAtConnect = st.eventId || "";
+      }
+
+      document.getElementById("modeBadge").textContent =
+        (st.receiverMode || "WEB") + " • " + (st.stickyMode ? "STICKY ON" : "STICKY OFF");
+
+      const isExpired = st.status === "EXPIRED" || (st.expiresAtEpochMs > 0 && Date.now() >= st.expiresAtEpochMs);
+      if (isExpired) {
+        setPill("Session Expired", true);
+        document.getElementById("revealText").textContent = "Session Expired";
+        document.getElementById("revealMeta").textContent = "Stage session has ended.";
+        if (unsubscribe) { unsubscribe(); unsubscribe = null; }
+        return;
+      }
+
+      if (st.status === "DISCONNECTED") {
+        setPill("Paused", true);
+        document.getElementById("revealMeta").textContent = "Paused by performer — waiting to resume...";
+        return;
+      }
+
+      setPill("Live • 4G/5G HTTPS", false);
+
+      const isNewLiveEvent = Boolean(st.eventId && st.eventId !== initialEventIdAtConnect);
+      const shouldShowReveal = Boolean(st.stickyMode) || isNewLiveEvent;
+
+      const revealTextEl = document.getElementById("revealText");
+      const revealMetaEl = document.getElementById("revealMeta");
+      const imgBox = document.getElementById("imgBox");
+      const revealImg = document.getElementById("revealImg");
+      const imgCap = document.getElementById("imgCaption");
+      const imgCounter = document.getElementById("imgCounter");
+      const linkBtn = document.getElementById("openLinkBtn");
+
+      const albumItems = parseAlbumEntries(st.albumEntries);
+
+      if (!shouldShowReveal || (!st.rawValue && !st.currentImageUrl && albumItems.length === 0)) {
+        revealTextEl.textContent = st.initialContent || "Stage Receiver Ready";
+        revealMetaEl.textContent = st.stickyMode
+          ? "Standing by for live reveal..."
+          : "Non-Sticky Mode: ready for next reveal";
+        linkBtn.classList.add("hidden");
+        if (st.receiverMode === "ALBUM" && albumItems.length > 0) {
+          revealImg.src = albumItems[0].imageUrl;
+          imgCap.textContent = albumItems[0].caption;
+          imgCounter.textContent = "1 / " + albumItems.length;
+          imgBox.style.display = "block";
+        } else {
+          imgBox.style.display = "none";
+        }
+        return;
+      }
+
+      revealTextEl.textContent = st.rawValue || st.initialContent || "Live Reveal";
+      revealMetaEl.textContent =
+        (st.effectName ? st.effectName + " • " : "") +
+        (st.oneAheadEnabled ? "One-Ahead Active" : "Synchronized Over HTTPS");
+
+      if (st.receiverMode === "ALBUM" && albumItems.length > 0) {
+        const idx = Math.max(0, Math.min(Number(st.albumIndex || 0), albumItems.length - 1));
+        const slide = albumItems[idx];
+        revealImg.src = slide.imageUrl;
+        imgCap.textContent = slide.caption || st.albumTitle || "Web Album";
+        imgCounter.textContent = (idx + 1) + " / " + albumItems.length;
+        imgBox.style.display = "block";
+      } else if (st.currentImageUrl && (st.currentImageUrl.startsWith("https://") || st.currentImageUrl.startsWith("http://"))) {
+        revealImg.src = st.currentImageUrl;
+        imgCap.textContent = st.rawValue || "Image Reveal";
+        imgCounter.textContent = "LIVE IMAGE";
+        imgBox.style.display = "block";
+      } else {
+        imgBox.style.display = "none";
+      }
+
+      const out = String(st.renderedOutput || "");
+      if (out.startsWith("https://") || out.startsWith("http://")) {
+        linkBtn.href = out;
+        linkBtn.textContent = "Open " + (st.receiverMode || "Web") + " Reveal";
+        linkBtn.classList.remove("hidden");
+        const autoOpen = document.getElementById("autoOpen").checked;
+        if (autoOpen && st.eventId && st.eventId !== lastOpenedEventId) {
+          lastOpenedEventId = st.eventId;
+          window.open(out, "_blank", "noopener,noreferrer");
+        }
+      } else {
+        linkBtn.classList.add("hidden");
+      }
+    }
+
+    document.getElementById("openTokenBtn").addEventListener("click", () => {
+      const val = document.getElementById("manualTokenInput").value.trim();
+      tokenErr.textContent = "";
+      inspectStageToken(val);
+    });
+
+    document.getElementById("consentBtn").addEventListener("click", () => {
+      consentErr.textContent = "";
+      if (!cachedStageDoc) {
+        consentErr.textContent = "Stage session not loaded yet.";
+        return;
+      }
+      if (String(cachedStageDoc.pairingMode || "").toUpperCase() === "KEYWORD") {
+        const entered = kwInput.value.trim().toLowerCase();
+        const allowed = Array.isArray(cachedStageDoc.keywords)
+          ? cachedStageDoc.keywords.map((k) => String(k).trim().toLowerCase())
+          : [];
+        if (!entered || !allowed.includes(entered)) {
+          consentErr.textContent = "Keyword does not match this authorized stage session.";
+          return;
+        }
+      }
+
+      initialEventIdAtConnect = null;
+      showCard(stageCard);
+      if (unsubscribe) unsubscribe();
+      unsubscribe = onSnapshot(
+        doc(db, "liveStages", stageToken),
+        (snap) => {
+          if (!snap.exists()) {
+            setPill("Ended", true);
+            document.getElementById("revealText").textContent = "Session Ended";
+            document.getElementById("revealMeta").textContent = "The performer closed this stage session.";
+            return;
+          }
+          renderStage(snap.data());
+        },
+        () => {
+          setPill("Session Closed", true);
+          document.getElementById("revealMeta").textContent = "Stage expired or closed by performer.";
+        }
+      );
+    });
+
+    document.getElementById("disconnectBtn").addEventListener("click", () => {
+      if (unsubscribe) {
+        unsubscribe();
+        unsubscribe = null;
+      }
+      showCard(consentCard);
+    });
+
+    if (stageToken) {
+      inspectStageToken(stageToken);
+    } else {
+      showCard(tokenCard);
+    }
+  </script>
+</body>
+</html>

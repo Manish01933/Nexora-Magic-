@@ -1,0 +1,608 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated magician profile, unique receiver/transmitter codes, notification preferences, and subscription plan tier.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Performer display name."
+        },
+        "email": {
+          "type": "string",
+          "description": "Private account email address (owner-only access)."
+        },
+        "performerCode": {
+          "type": "string",
+          "description": "Short unique code used in Receiver URL and Transmitter endpoints."
+        },
+        "planTier": {
+          "type": "string",
+          "enum": ["FREE", "PRO", "PREMIUM"],
+          "description": "Current subscription plan tier."
+        },
+        "defaultReceiverMode": {
+          "type": "string",
+          "enum": ["WEB", "IMAGES", "MAPS", "YOUTUBE", "VIDEO", "VIDEOS", "ALBUM"],
+          "description": "Default receiver presentation mode."
+        },
+        "defaultDelayMs": {
+          "type": "integer",
+          "description": "Default swipe gesture matching delay in milliseconds."
+        },
+        "vibrationEnabled": {
+          "type": "boolean",
+          "description": "Enable haptic feedback on transmit and receive."
+        },
+        "soundEnabled": {
+          "type": "boolean",
+          "description": "Enable audio cue notifications."
+        },
+        "ttsEnabled": {
+          "type": "boolean",
+          "description": "Enable text-to-speech announcement of received values."
+        },
+        "spellOutEnabled": {
+          "type": "boolean",
+          "description": "Spell out received values character by character."
+        },
+        "localNotificationsEnabled": {
+          "type": "boolean",
+          "description": "Post local Android notifications for Thump Monitor updates."
+        },
+        "darkThemeEnabled": {
+          "type": "boolean",
+          "description": "Use signature obsidian dark theme."
+        },
+        "languageCode": {
+          "type": "string",
+          "enum": ["en", "es", "fr", "de", "hi"],
+          "description": "Selected localization language code."
+        },
+        "retentionHours": {
+          "type": "integer",
+          "description": "Event history retention window in hours."
+        },
+        "customReceiverBaseUrl": {
+          "type": "string",
+          "description": "Optional public HTTPS domain hosting web-receiver/index.html for zero-hotspot 4G/5G spectator links."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on mutation."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "performerCode",
+        "planTier",
+        "defaultReceiverMode",
+        "defaultDelayMs",
+        "vibrationEnabled",
+        "soundEnabled",
+        "ttsEnabled",
+        "spellOutEnabled",
+        "localNotificationsEnabled",
+        "darkThemeEnabled",
+        "languageCode",
+        "retentionHours",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MagicEffect": {
+      "title": "MagicEffect",
+      "description": "Custom or preset mentalism performance routine defining transmitter, receiver, gestures, and templates.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "name": {
+          "type": "string",
+          "description": "Effect title."
+        },
+        "description": {
+          "type": "string",
+          "description": "Brief summary of the theatrical effect."
+        },
+        "transmitterType": {
+          "type": "string",
+          "enum": ["BASIC", "SWIPE", "LIST", "CARDS", "TEMPLATE"],
+          "description": "Primary transmitter engine for this effect."
+        },
+        "receiverMode": {
+          "type": "string",
+          "enum": ["WEB", "IMAGES", "MAPS", "YOUTUBE", "VIDEO", "VIDEOS", "ALBUM"],
+          "description": "Target receiver display mode."
+        },
+        "initialContent": {
+          "type": "string",
+          "description": "Default text or state shown before transmission (or when Sticky mode is OFF)."
+        },
+        "templateUrl": {
+          "type": "string",
+          "description": "Template URL supporting --value-- placeholder."
+        },
+        "customImageUrl": {
+          "type": "string",
+          "description": "Optional initial or reveal image URL."
+        },
+        "matchingDelayMs": {
+          "type": "integer",
+          "description": "Swipe sequence matching delay in milliseconds."
+        },
+        "stickyMode": {
+          "type": "boolean",
+          "description": "Retain last revealed content across reconnects."
+        },
+        "builtIn": {
+          "type": "boolean",
+          "description": "Whether seeded from the Nexora Performance Effect Library."
+        },
+        "sortOrder": {
+          "type": "integer",
+          "description": "Custom ordering index for presets."
+        },
+        "listItems": {
+          "type": "array",
+          "description": "Up to 100 list items formatted as Label|Value."
+        },
+        "gestureEntries": {
+          "type": "array",
+          "description": "Up to 100 gesture mappings formatted as Sequence|Value."
+        },
+        "setupInstructions": {
+          "type": "string",
+          "description": "Pre-show setup notes."
+        },
+        "performanceInstructions": {
+          "type": "string",
+          "description": "Live presentation routine instructions."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "name",
+        "description",
+        "transmitterType",
+        "receiverMode",
+        "initialContent",
+        "templateUrl",
+        "customImageUrl",
+        "matchingDelayMs",
+        "stickyMode",
+        "builtIn",
+        "sortOrder",
+        "listItems",
+        "gestureEntries",
+        "setupInstructions",
+        "performanceInstructions",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PairingSession": {
+      "title": "PairingSession",
+      "description": "Active or historical Direct or Keyword pairing session with explicit volunteer consent and One-Ahead state.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "sessionCode": {
+          "type": "string",
+          "description": "Unique human-readable pairing token."
+        },
+        "stageToken": {
+          "type": "string",
+          "description": "Short 4-char alphanumeric stage code (e.g. 56n7) identifying the zero-PII /liveStages/{stageToken} cloud relay document."
+        },
+        "pairingMode": {
+          "type": "string",
+          "enum": ["DIRECT", "KEYWORD"],
+          "description": "Direct session ID or Keyword-triggered pairing."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["ACTIVE", "CONNECTED", "DISCONNECTED", "EXPIRED"],
+          "description": "Lifecycle status of the pairing session."
+        },
+        "receiverMode": {
+          "type": "string",
+          "enum": ["WEB", "IMAGES", "MAPS", "YOUTUBE", "VIDEO", "VIDEOS", "ALBUM"],
+          "description": "Active receiver display mode."
+        },
+        "keywords": {
+          "type": "array",
+          "description": "Up to 10 authorized pairing keywords."
+        },
+        "matchedKeyword": {
+          "type": "string",
+          "description": "Keyword that completed pairing."
+        },
+        "volunteerConsentGranted": {
+          "type": "boolean",
+          "description": "Explicit participant consent confirmation."
+        },
+        "stickyMode": {
+          "type": "boolean",
+          "description": "Sticky reveal mode toggle."
+        },
+        "oneAheadEnabled": {
+          "type": "boolean",
+          "description": "Enable One-Ahead multi-input buffering."
+        },
+        "oneAheadCombined": {
+          "type": "boolean",
+          "description": "Combine buffered inputs into one concatenated output."
+        },
+        "oneAheadSeparator": {
+          "type": "string",
+          "description": "Concatenation separator for One-Ahead combined mode."
+        },
+        "oneAheadBuffer": {
+          "type": "array",
+          "description": "Buffered One-Ahead transmitted values (max 20)."
+        },
+        "initialContent": {
+          "type": "string",
+          "description": "Initial fallback receiver content when stickyMode is false."
+        },
+        "currentValue": {
+          "type": "string",
+          "description": "Latest transmitted receiver value."
+        },
+        "currentImageUrl": {
+          "type": "string",
+          "description": "Latest image or GIF URL for Image Receiver."
+        },
+        "selectedAlbumId": {
+          "type": "string",
+          "description": "Selected Web Album ID when in ALBUM receiver mode."
+        },
+        "selectedAlbumIndex": {
+          "type": "integer",
+          "description": "Currently synced image index in the Web Album."
+        },
+        "expiresAtEpochMs": {
+          "type": "integer",
+          "description": "Session expiration timestamp in epoch milliseconds."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "sessionCode",
+        "pairingMode",
+        "status",
+        "receiverMode",
+        "keywords",
+        "matchedKeyword",
+        "volunteerConsentGranted",
+        "stickyMode",
+        "oneAheadEnabled",
+        "oneAheadCombined",
+        "oneAheadSeparator",
+        "oneAheadBuffer",
+        "initialContent",
+        "currentValue",
+        "currentImageUrl",
+        "selectedAlbumId",
+        "selectedAlbumIndex",
+        "expiresAtEpochMs",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TransmissionEvent": {
+      "title": "TransmissionEvent",
+      "description": "Real-time Thump Monitor and Delayed Receiver event record with delivery acknowledgements.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "sessionId": {
+          "type": "string",
+          "description": "Associated pairing session ID."
+        },
+        "effectName": {
+          "type": "string",
+          "description": "Name of the active effect or transmitter."
+        },
+        "transmitterType": {
+          "type": "string",
+          "enum": ["BASIC", "SWIPE", "LIST", "CARDS", "TEMPLATE", "ALBUM"],
+          "description": "Transmitter engine that produced the event."
+        },
+        "receiverMode": {
+          "type": "string",
+          "enum": ["WEB", "IMAGES", "MAPS", "YOUTUBE", "VIDEO", "VIDEOS", "ALBUM"],
+          "description": "Target receiver presentation mode."
+        },
+        "rawValue": {
+          "type": "string",
+          "description": "Transmitted value before template rendering."
+        },
+        "renderedOutput": {
+          "type": "string",
+          "description": "Final rendered URL, combined One-Ahead text, or reveal payload."
+        },
+        "gestureSequence": {
+          "type": "string",
+          "description": "Recorded gesture sequence code if triggered via Swipe Transmitter."
+        },
+        "deliveryStatus": {
+          "type": "string",
+          "enum": ["SENT", "DELIVERED", "ACKNOWLEDGED", "REPLAYED"],
+          "description": "Delivery acknowledgement status."
+        },
+        "senderLabel": {
+          "type": "string",
+          "description": "Label identifying the sender device or module."
+        },
+        "receiverLabel": {
+          "type": "string",
+          "description": "Label identifying the target receiver."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "sessionId",
+        "effectName",
+        "transmitterType",
+        "receiverMode",
+        "rawValue",
+        "renderedOutput",
+        "gestureSequence",
+        "deliveryStatus",
+        "senderLabel",
+        "receiverLabel",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WebAlbum": {
+      "title": "WebAlbum",
+      "description": "Custom curated image album for synchronized Web Album Receiver reveals.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "title": {
+          "type": "string",
+          "description": "Album title."
+        },
+        "themeStyle": {
+          "type": "string",
+          "enum": ["OBSIDIAN_GOLD", "ROYAL_VELVET", "MINIMAL_GALLERY", "CINEMA_DARK"],
+          "description": "Visual presentation theme for the album receiver."
+        },
+        "imageEntries": {
+          "type": "array",
+          "description": "Up to 100 image entries formatted as Caption|ImageUrl."
+        },
+        "activeIndex": {
+          "type": "integer",
+          "description": "Synchronized active image index."
+        },
+        "stickyMode": {
+          "type": "boolean",
+          "description": "Remember selected image index across reconnects."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "themeStyle",
+        "imageEntries",
+        "activeIndex",
+        "stickyMode",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LiveStage": {
+      "title": "LiveStage",
+      "description": "Zero-PII ephemeral cloud stage state readable only by exact high-entropy stageToken over 4G/5G HTTPS. Contains no emails, names, account details, or spectator data.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the performer who owns this ephemeral stage."
+        },
+        "sessionCode": {
+          "type": "string",
+          "description": "Human-readable session code (e.g. NX-4920)."
+        },
+        "pairingMode": {
+          "type": "string",
+          "enum": ["DIRECT", "KEYWORD"],
+          "description": "Direct consent or keyword-gated stage pairing."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["ACTIVE", "CONNECTED", "DISCONNECTED", "EXPIRED"],
+          "description": "Current live stage status."
+        },
+        "receiverMode": {
+          "type": "string",
+          "enum": ["WEB", "IMAGES", "MAPS", "YOUTUBE", "VIDEO", "VIDEOS", "ALBUM"],
+          "description": "Active receiver presentation mode."
+        },
+        "keywords": {
+          "type": "array",
+          "description": "Up to 10 authorized pairing keywords."
+        },
+        "matchedKeyword": {
+          "type": "string",
+          "description": "Matched keyword if paired via Keyword mode."
+        },
+        "stickyMode": {
+          "type": "boolean",
+          "description": "Whether the last reveal persists across refreshes."
+        },
+        "initialContent": {
+          "type": "string",
+          "description": "Fallback text shown before a live reveal."
+        },
+        "eventId": {
+          "type": "string",
+          "description": "Latest transmission event ID for non-sticky change detection."
+        },
+        "effectName": {
+          "type": "string",
+          "description": "Active theatrical effect title."
+        },
+        "rawValue": {
+          "type": "string",
+          "description": "Latest revealed text/card/word."
+        },
+        "renderedOutput": {
+          "type": "string",
+          "description": "Rendered legitimate destination URL or output."
+        },
+        "currentImageUrl": {
+          "type": "string",
+          "description": "Current image URL for Image Receiver mode."
+        },
+        "albumTitle": {
+          "type": "string",
+          "description": "Active Web Album title."
+        },
+        "albumIndex": {
+          "type": "integer",
+          "description": "Active synchronized slide index."
+        },
+        "albumEntries": {
+          "type": "array",
+          "description": "Up to 100 album entries formatted as Caption|ImageUrl."
+        },
+        "oneAheadEnabled": {
+          "type": "boolean",
+          "description": "Whether One-Ahead buffering is active."
+        },
+        "expiresAtEpochMs": {
+          "type": "integer",
+          "description": "Session expiration timestamp in epoch milliseconds."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on stage creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on stage update."
+        }
+      },
+      "required": [
+        "ownerId",
+        "sessionCode",
+        "pairingMode",
+        "status",
+        "receiverMode",
+        "keywords",
+        "matchedKeyword",
+        "stickyMode",
+        "initialContent",
+        "eventId",
+        "effectName",
+        "rawValue",
+        "renderedOutput",
+        "currentImageUrl",
+        "albumTitle",
+        "albumIndex",
+        "albumEntries",
+        "oneAheadEnabled",
+        "expiresAtEpochMs",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Performer account profile, unique receiver URL code, preferences, and plan tier."
+    },
+    "/users/{userId}/effects/{effectId}": {
+      "schema": { "$ref": "#/entities/MagicEffect" },
+      "description": "Custom and library mentalism effect configurations."
+    },
+    "/users/{userId}/sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/PairingSession" },
+      "description": "Real-time direct and keyword pairing sessions with One-Ahead and Sticky state."
+    },
+    "/users/{userId}/transmissions/{eventId}": {
+      "schema": { "$ref": "#/entities/TransmissionEvent" },
+      "description": "Real-time Thump Monitor events, performance history, and Delayed Receiver queue."
+    },
+    "/users/{userId}/albums/{albumId}": {
+      "schema": { "$ref": "#/entities/WebAlbum" },
+      "description": "Synchronized multi-image Web Albums for live image reveal routines."
+    },
+    "/liveStages/{stageToken}": {
+      "schema": { "$ref": "#/entities/LiveStage" },
+      "description": "Zero-PII ephemeral cloud stage documents enabling zero-hotspot 4G/5G web receiver sync without exposing user accounts or collecting spectator data."
+    }
+  }
+}
